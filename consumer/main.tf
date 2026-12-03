@@ -239,7 +239,7 @@ module "gke" {
   subnetwork                  = google_compute_subnetwork.main.name
   ip_range_pods               = google_compute_subnetwork.main.secondary_ip_range[0].range_name
   ip_range_services           = google_compute_subnetwork.main.secondary_ip_range[1].range_name
-  release_channel             = "UNSPECIFIED"
+  release_channel             = "REGULAR"
   create_service_account      = true
   http_load_balancing         = true
   network_policy              = false

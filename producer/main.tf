@@ -184,6 +184,7 @@ resource "google_compute_instance_template" "main" {
   can_ip_forward   = true
 
   metadata = {
+    ssh-keys                              = "admin:${trimspace(file(var.public_key_path))}"
     type                                  = "dhcp-client"
     dhcp-send-client-id                   = "yes"
     dhcp-accept-server-hostname           = "yes"
@@ -253,8 +254,8 @@ resource "google_compute_region_autoscaler" "main" {
   target = google_compute_region_instance_group_manager.main.id
 
   autoscaling_policy {
-    min_replicas    = var.max_firewalls
-    max_replicas    = var.min_firewalls
+    min_replicas    = var.min_firewalls
+    max_replicas    = var.max_firewalls
     cooldown_period = 480
   }
 }

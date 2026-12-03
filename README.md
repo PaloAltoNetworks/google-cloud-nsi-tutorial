@@ -1,4 +1,5 @@
 # Software NGFW with Network Security Integration
+[![Palo Alto Networks + Google Cloud Tutorials](https://img.shields.io/badge/Palo_Alto_Networks-More_Google_Cloud_Tutorials_%E2%86%92-4285F4?style=for-the-badge&logo=paloaltonetworks&logoColor=white&labelColor=FA582D)](https://paloaltonetworks.github.io/google-cloud-tutorials)
 
 This tutorial shows how to deploy Palo Alto Networks Software Firewalls in Google Cloud, utilizing either the *[in-band](https://docs.cloud.google.com/network-security-integration/docs/in-band/in-band-integration-overview)* or *[out-of-band](https://docs.cloud.google.com/network-security-integration/docs/out-of-band/out-of-band-integration-overview)* deployment model within the [Network Security Integration](https://cloud.google.com/network-security-integration/docs/nsi-overview) (NSI).  NSI provides visibility and security for your VPC network traffic without requiring changes to your underlying network infrastructure. 
 
@@ -188,13 +189,19 @@ The Terraform plan in the producer directory creates the producer's VPCs, instan
     git lfs pull
     ```
 
-3. Create a `terraform.tfvars` file. 
+3. Create a SSH key for the Software NGFW.
+
+    ```bash
+    ssh-keygen -f ~/.ssh/panw-tutorial -t rsa
+    ```
+
+4. Create a `terraform.tfvars` file. 
 
     ```bash
     cp terraform.tfvars.example terraform.tfvars
     ```
 
-4. Edit `terraform.tfvars` by setting values for the following variables:  
+5. Edit `terraform.tfvars` by setting values for the following variables:  
 
     | Key | Value | Default |
     | :---- | :---- | :---- |
@@ -203,6 +210,7 @@ The Terraform plan in the producer directory creates the producer's VPCs, instan
     | `mgmt_public_ip` | If true, the management address will have a public IP assigned to it. | `true` | 
     | `region` | The region to deploy the consumer resources. | `us-west1` |
     | `image_name` | The firewall image to deploy. | `vmseries-flex-bundle2-1126`|
+    | `public_key_path` | Set to the public key you created previously (`~/.ssh/panw-tutorial.pub`) |
     | `mirroring_deployment` | If `true` a mirroring deployment is created instead of an intercept deployment. | `false` |
 
     > Always set `mgmt_public_ip = false` in production to prevent exposing the MGT NIC to the internet.
@@ -210,7 +218,7 @@ The Terraform plan in the producer directory creates the producer's VPCs, instan
     > If using a BYOL image (`vmseries-flex-byol-*`), add your authcode to `bootstrap_files/authcodes` before deploying. See [Bootstrap Methods](https://docs.paloaltonetworks.com/vm-series/11-1/vm-series-deployment/bootstrap-the-vm-series-firewall) for details.
 
 
-5. Initialize and apply the terraform plan.
+6. Initialize and apply the terraform plan.
 
     ```bash
     terraform init
@@ -219,7 +227,7 @@ The Terraform plan in the producer directory creates the producer's VPCs, instan
 
     Enter `yes` to apply the plan.
 
-6. After the apply completes, terraform displays the following message:
+7. After the apply completes, terraform displays the following message:
 
     <pre>
     Apply complete! Resources: 41 added, 0 changed, 0 destroyed.
@@ -254,7 +262,7 @@ The Terraform plan in the producer directory creates the producer's VPCs, instan
 2. SSH into the NGFW.
 
     ```bash
-    gcloud compute ssh admin@$FW_NAME --zone=$FW_ZONE
+    ssh admin@$FW_IP -i ~/.ssh/panw-tutorial
     ```
 
 > [!CAUTION]
@@ -345,6 +353,27 @@ In the `consumer` directory, use the terraform plan to create the consumer VPC (
     ```bash
     cp terraform.tfvars.example terraform.tfvars
     ```
+
+3. Retrieve the values for `org_id`, `project_id`, and `billing_project_id`.
+
+    ```bash
+    PROJECT_ID=$(gcloud config get-value project 2>/dev/null)
+    ORG_ID=$(gcloud projects get-ancestors $PROJECT_ID --format="value(id,type)" | awk '$2=="organization" {print $1}')
+    echo ""
+    echo "org_id             = \"$ORG_ID\""
+    echo "project_id         = \"$PROJECT_ID\""
+    echo "billing_project_id = \"$PROJECT_ID\""
+    echo ""
+    ```
+
+    (output)
+    <pre>
+    org_id             = <b><i>"123456789012"</i></b>
+    project_id         = <b><i>"your-project-id"</i></b>
+    billing_project_id = <b><i>"your-project-id"</i></b></pre>
+
+    > If `project_id` is empty, set your project with `gcloud config set project YOUR_PROJECT_ID` and run the commands again. If `org_id` is empty, your project is not in an organization, which this tutorial requires.
+
 
 3. Edit `terraform.tfvars` by setting values for the following variables:  
     
