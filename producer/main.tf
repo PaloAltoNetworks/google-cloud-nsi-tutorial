@@ -169,9 +169,9 @@ module "bootstrap" {
     "bootstrap_files/init-cfg.txt"                         = "config/init-cfg.txt"
     "bootstrap_files/bootstrap.xml"                        = "config/bootstrap.xml"
     "bootstrap_files/authcodes"                            = "license/authcodes"
-    "bootstrap_files/panup-all-antivirus-5543-6070"        = "content/panup-all-antivirus-5543-6070"
-    "bootstrap_files/panupv2-all-contents-9096-10018"      = "content/panupv2-all-contents-9096-10018"
-    "bootstrap_files/panupv3-all-wildfire-1080339-1084680" = "content/panupv3-all-wildfire-1080339-1084680"
+    "bootstrap_files/panup-all-antivirus-5764-6292"        = "content/panup-all-antivirus-5764-6292"
+    "bootstrap_files/panupv2-all-contents-9181-10390"      = "content/panupv2-all-contents-9181-10390"
+    "bootstrap_files/panupv3-all-wildfire-1140904-1145630" = "content/panupv3-all-wildfire-1140904-1145630"
   }
 }
 
